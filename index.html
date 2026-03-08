@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ドブ捨てマネー報告書：通勤時間編</title>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-color: #00F5FF; --accent-pink: #FF007F; --yellow: #FFD700; --black: #1A1A1A; }
+        body { background-color: var(--bg-color); font-family: 'M PLUS Rounded 1c', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: background-color 0.5s ease; box-sizing: border-box; }
+        #app { width: 100%; max-width: 380px; background: #fff; border: 5px solid var(--black); border-radius: 30px; box-shadow: 10px 10px 0px var(--black); padding: 30px 20px; text-align: center; box-sizing: border-box; }
+        #quiz, #loading, #result { display: none; }
+        #quiz { display: block; }
+        h1 { font-size: 1.4rem; margin-bottom: 25px; line-height: 1.4; color: var(--black); }
+        .input-group { text-align: left; margin-bottom: 20px; }
+        label { font-size: 0.8rem; font-weight: 900; color: var(--black); margin-left: 5px; }
+        select, input[type="number"] { width: 100%; padding: 15px; border: 4px solid var(--black); border-radius: 15px; margin-top: 8px; font-size: 1.1rem; font-weight: 900; box-sizing: border-box; outline: none; background: #fff; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .result-card { background: #fff; border: 4px solid var(--black); border-radius: 25px; padding: 40px 15px 20px; margin-bottom: 25px; position: relative; }
+        .result-label { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: var(--yellow); color: var(--black); font-size: 0.9rem; padding: 6px 25px; border-radius: 50px; border: 4px solid var(--black); white-space: nowrap; box-shadow: 4px 4px 0px var(--black); }
+        #result-rank { font-size: 1.4rem; font-weight: 900; margin-bottom: 10px; color: #333; }
+        .total-loss { font-size: 2.8rem; font-weight: 900; color: var(--accent-pink); line-height: 1.1; margin: 15px 0; text-shadow: 2px 2px 0px var(--black); word-break: break-all; }
+        .section-box { border-top: 4px solid var(--black); margin: 20px 0 10px; padding-top: 15px; text-align: left; }
+        .tag { color: #fff; font-size: 0.7rem; padding: 3px 12px; border-radius: 8px; border: 2px solid var(--black); display: inline-block; margin-bottom: 8px; font-weight: 900; }
+        .desc { font-size: 0.85rem; font-weight: 900; color: var(--black); line-height: 1.5; }
+        .solution-list { list-style: none; padding: 0; margin: 5px 0 0; }
+        .solution-list li { font-size: 0.85rem; font-weight: 900; margin-bottom: 5px; position: relative; padding-left: 20px; color: var(--black); }
+        .solution-list li::before { content: "✔"; position: absolute; left: 0; color: var(--accent-pink); }
+        .share-btn { width: 100%; padding: 16px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1.1rem; cursor: pointer; background: #000; color: #fff; box-shadow: 0 6px 0px #444; transition: 0.1s; margin-bottom: 15px; display: block; text-decoration: none; font-family: inherit; box-sizing: border-box; text-align: center; }
+        .share-btn:active { transform: translateY(4px); box-shadow: 0 2px 0px #444; }
+        .physics-button { width: 100%; padding: 14px; border: 4px solid var(--black); border-radius: 20px; font-weight: 900; cursor: pointer; background: #FF9900; color: #000; box-shadow: 0 8px 0px var(--black); transition: 0.1s; display: block; text-decoration: none; box-sizing: border-box; text-align: center; margin-bottom: 15px; font-size: 0.95rem; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .physics-button:active { transform: translateY(6px); box-shadow: 0 2px 0px var(--black); }
+        .btn-main { width: 100%; padding: 18px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1.1rem; background: var(--yellow); box-shadow: 0 6px 0px var(--black); cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .btn-main:active { transform: translateY(4px); box-shadow: 0 2px 0px var(--black); }
+        #loading { padding: 40px 0; }
+        #loading h2 { font-size: 1.2rem; color: var(--black); animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .sub-note { font-size: 0.75rem; font-weight: 900; color: var(--black); margin-top: -10px; margin-bottom: 20px; opacity: 0.8; }
+        .reset-btn { width: 100%; padding: 14px; border: 4px solid var(--black); border-radius: 50px; font-weight: 900; font-size: 1rem; background: #eee; box-shadow: 0 4px 0px var(--black); cursor: pointer; font-family: 'M PLUS Rounded 1c', sans-serif; }
+        .reset-btn:active { transform: translateY(3px); box-shadow: 0 1px 0px var(--black); }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div id="quiz">
+        <h1>🚃 ドブ捨てマネー報告書<br><span style="font-size:0.8em;color:var(--accent-pink);">〜通勤時間編〜<br>通勤に消えた時間をお金に換算したら？</span></h1>
+        <div class="input-group">
+            <label>現在の年齢（18歳〜80歳）</label>
+            <input type="number" id="age" inputmode="numeric" min="18" max="80" placeholder="例: 30">
+        </div>
+        <div class="input-group">
+            <label>片道の通勤時間は？</label>
+            <select id="commute">
+                <option value="15">片道15分（恵まれてる）</option>
+                <option value="30" selected>片道30分（一般的）</option>
+                <option value="60">片道1時間（都市あるある）</option>
+                <option value="90">片道1時間半（限界通勤）</option>
+                <option value="120">片道2時間以上（人生の無駄遣い）</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>あなたの時給は？</label>
+            <select id="hourly">
+                <option value="1000">約1,000円</option>
+                <option value="1500" selected>約1,500円（一般的な会社員）</option>
+                <option value="2000">約2,000円（中堅社員）</option>
+                <option value="3000">約3,000円（管理職・専門職）</option>
+                <option value="5000">約5,000円（高収入層）</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>何年続けてる？</label>
+            <select id="years">
+                <option value="1">1年未満</option>
+                <option value="3" selected>3年</option>
+                <option value="5">5年</option>
+                <option value="10">10年以上（人生を捧げた）</option>
+            </select>
+        </div>
+        <button class="btn-main" onclick="diagnose()">💸 損失を査定する</button>
+    </div>
+
+    <div id="loading">
+        <h2>🚃 通勤時間の暴力を計算中...</h2>
+    </div>
+
+    <div id="result">
+        <div class="result-card">
+            <div class="result-label">診断結果</div>
+            <div id="result-rank">---</div>
+            <div class="total-loss" id="totalLossDisplay">¥0</div>
+            <div class="sub-note">※通勤時間を時給換算・NISAで運用した場合（年利5%複利）</div>
+            <div class="section-box">
+                <span class="tag" style="background:var(--bg-color);color:var(--black);">余計なお世話</span>
+                <div class="desc" id="jokeText" style="font-style:italic;"></div>
+            </div>
+            <div class="section-box" style="background:#f9f9f9;padding:15px;border-radius:15px;border:3px solid var(--black);">
+                <span class="tag" style="background:var(--black);color:#fff;">脱出コマンド</span>
+                <ul class="solution-list" id="solutions"></ul>
+            </div>
+        </div>
+        <button class="share-btn" onclick="shareX()">🐦 Xで恥をシェア</button>
+        <a id="amazonLink" href="#" target="_blank" class="physics-button">📦 Amazonで脱出グッズをゲット</a>
+        <button class="reset-btn" onclick="resetApp()">🔄 もう一度診断する</button>
+    </div>
+</div>
+
+<script>
+const jokes = [
+    "片道1時間の通勤、往復2時間。1年で約500時間。何ができましたか？",
+    "満員電車の中で消耗した時間、給料に含まれてますか？含まれてないですよ。",
+    "通勤時間を副業に使ってた人、今頃いくら稼いでましたか？",
+    "「通勤中にスマホをいじる」のと「通勤時間を学習に使う」では10年後が全然違いますよ。",
+    "会社の近くに住む選択肢、なぜ考えなかったんですか？",
+    "毎朝満員電車に押し込まれる生活、体が慣れてるだけで正常じゃないですよ。",
+    "リモートワークができる仕事に転職した人、通勤時間がゼロになりましたよ。",
+    "通勤時間に読書した場合、年間何冊読めますか？計算してみてください。",
+    "片道2時間の通勤、会社はその時間に給料を払ってますか？払ってないですよ。",
+    "通勤定期代、会社が払ってるから気にしてない人、あなたの時間は誰が払ってますか？",
+    "引っ越しを検討したことありますか？通勤時間が半分になるだけで人生が変わりますよ。",
+    "朝の通勤ラッシュでイライラした回数、数えたことありますか？",
+    "テレワーク週3日にするだけで通勤時間が年間300時間減りますよ。",
+    "通勤時間中に聴いたポッドキャスト、人生の役に立ってますか？",
+    "電車の中で立ちながら寝てる人、その時間を取り戻せると思ってますか？",
+    "通勤時間が長い会社、給料が高くないと割に合わないですよ。",
+    "在宅勤務が増えた今、なぜまだ毎日出社してるんですか？",
+    "通勤時間に消えた体力、仕事のパフォーマンスに影響してませんか？",
+    "「通勤時間は仕方ない」という言葉、本当に仕方ないですか？",
+    "片道30分でも、定年まで続けると約6,000時間が通勤に消えますよ。"
+];
+
+const escapeCommands = [
+    "リモートワーク可能な職場への転職を検討する",
+    "週2〜3日のテレワーク交渉をしてみる",
+    "会社の近くへの引っ越しを計算してみる",
+    "通勤時間を学習・読書・副業のインプットに変える",
+    "時短通勤ルートを調べて時間を短縮する",
+    "副業を始めて会社依存度を下げる"
+];
+
+function diagnose() {
+    const age = parseInt(document.getElementById('age').value);
+    const commute = parseInt(document.getElementById('commute').value);
+    const hourly = parseInt(document.getElementById('hourly').value);
+    const pastYears = parseInt(document.getElementById('years').value);
+
+    if (isNaN(age) || age < 18 || age > 80) { alert('18歳から80歳の間で入力してください。'); return; }
+
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('loading').style.display = 'block';
+
+    setTimeout(() => {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('result').style.display = 'block';
+
+        // 往復×出勤日数×時給で月額換算
+        const dailyHours = (commute * 2) / 60;
+        const monthlyLost = dailyHours * 20 * hourly;
+
+        const retireAge = 65;
+        const yearsLeft = Math.max(1, retireAge - age);
+        const r = 0.05 / 12;
+
+        const pastMonths = pastYears * 12;
+        const pastLoss = monthlyLost * (Math.pow(1 + r, pastMonths) - 1) / r;
+        const futureMonths = yearsLeft * 12;
+        const futureLoss = monthlyLost * (Math.pow(1 + r, futureMonths) - 1) / r;
+        const totalLoss = pastLoss + futureLoss;
+
+        let displayMoney = totalLoss >= 100000000
+            ? (totalLoss / 100000000).toFixed(1) + "億円"
+            : Math.floor(totalLoss / 10000).toLocaleString() + "万円";
+
+        document.getElementById('totalLossDisplay').innerText = "¥" + displayMoney;
+
+        let rank = "", bgColor = "";
+        if (totalLoss >= 100000000) { rank = "🔴 通勤に人生を捧げた烈士"; bgColor = "#FF007F"; }
+        else if (totalLoss >= 50000000) { rank = "🟣 限界通勤の王者"; bgColor = "#6A0DAD"; }
+        else if (totalLoss >= 20000000) { rank = "🟠 満員電車の常連客"; bgColor = "#FF4500"; }
+        else if (totalLoss >= 5000000) { rank = "🔵 通勤時間に慣れすぎた人"; bgColor = "#0055AA"; }
+        else { rank = "🟢 まだ間に合う通勤予備軍"; bgColor = "#2E7D32"; }
+
+        document.body.style.backgroundColor = bgColor;
+        document.getElementById('result-rank').innerText = rank;
+        document.getElementById('jokeText').innerText = jokes[Math.floor(Math.random() * jokes.length)];
+
+        const solList = document.getElementById('solutions');
+        solList.innerHTML = "";
+        const shuffled = [...escapeCommands].sort(() => 0.5 - Math.random());
+        shuffled.slice(0, 3).forEach(cmd => {
+            const li = document.createElement('li');
+            li.innerText = cmd;
+            solList.appendChild(li);
+        });
+
+        const keywords = ["転職 思考法 本", "リモートワーク 副業", "時間管理 本 おすすめ", "副業 始め方 本"];
+        const searchWord = encodeURIComponent(keywords[Math.floor(Math.random() * keywords.length)]);
+        document.getElementById('amazonLink').href = "https://www.amazon.co.jp/s?k=" + searchWord + "&tag=aicheck-22";
+    }, 1200);
+}
+
+function shareX() {
+    const rank = document.getElementById('result-rank').innerText;
+    const loss = document.getElementById('totalLossDisplay').innerText;
+    const text = encodeURIComponent("【ドブ捨てマネー報告書🚃通勤時間編】\n通勤時間を時給換算した結果、生涯損失は「" + loss + "」でした…💸\n\nランク：" + rank + "\n\n#ドブ捨てマネー報告書 #通勤 #転職");
+    window.open("https://twitter.com/intent/tweet?text=" + text, '_blank');
+}
+
+function resetApp() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('quiz').style.display = 'block';
+    document.body.style.backgroundColor = '#00F5FF';
+}
+</script>
+</body>
+</html>
